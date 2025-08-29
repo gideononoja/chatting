@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zangi Messenger Clone</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+    body, html { height: 100%; background-color: #f4f4f4; color: #333; }
+
+    /* Header */
+    header { background-color: #075e54; color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header .logo { font-size: 24px; font-weight: bold; }
+    header nav ul { list-style: none; display: flex; }
+    header nav ul li { margin-left: 20px; }
+    header nav ul li a { color: white; text-decoration: none; }
+
+    /* Hero Section */
+    #hero { background-color: #075e54; color: white; padding: 50px 20px; text-align: center; }
+    #hero h1 { font-size: 32px; margin-bottom: 20px; }
+    #hero .cta-button { background-color: #25d366; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px; }
+
+    /* Features */
+    #features { padding: 50px 20px; text-align: center; background-color: #f9f9f9; }
+    #features h2 { font-size: 28px; margin-bottom: 30px; }
+    #features .feature { margin-bottom: 30px; }
+    #features .feature h3 { margin-bottom: 10px; font-size: 22px; }
+
+    /* Chat Section */
+    #messaging { padding: 50px 20px; background-color: white; text-align: center; }
+    #messaging h2 { margin-bottom: 20px; font-size: 28px; }
+    #messaging .chat-window { border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; height: 300px; overflow-y: auto; background-color: #f1f1f1; }
+    #messaging .message { margin-bottom: 10px; padding: 10px; border-radius: 5px; max-width: 70%; word-wrap: break-word; }
+    #messaging .message.received { background-color: #fff; text-align: left; }
+    #messaging .message.sent { background-color: #075e54; color: white; text-align: right; margin-left: auto; }
+    #messaging .chat-input { display: flex; justify-content: space-between; }
+    #messaging .chat-input input { width: 80%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+    #messaging .chat-input button { width: 15%; background-color: #075e54; color: white; border: none; border-radius: 5px; cursor: pointer; }
+
+    /* Footer */
+    footer { background-color: #333; color: white; text-align: center; padding: 10px 20px; }
+
+    /* Responsive */
+    @media(max-width: 768px) {
+      header nav ul { flex-direction: column; gap: 10px; }
+      #messaging .chat-input input { width: 70%; }
+      #messaging .chat-input button { width: 25%; }
+    }
+
+    /* Facebook-style Auth Overlay */
+    #authOverlay {
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background-color: rgba(0,0,0,0.7);
+      display:flex; justify-content:center; align-items:center;
+      z-index: 9999;
+    }
+
+    #authBox {
+      background-color: white;
+      border-radius: 10px;
+      width: 800px;
+      max-width: 95%;
+      display: flex;
+      overflow: hidden;
+      box-shadow: 0 0 15px rgba(0,0,0,0.3);
+    }
+
+    /* Left Side - Branding */
+    #authLeft {
+      background-color: #1877f2;
+      color: white;
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #authLeft h1 { font-size: 36px; margin-bottom: 20px; }
+    #authLeft p { font-size: 18px; line-height: 1.4; }
+
+    /* Right Side - Login/Signup */
+    #authRight {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background-color: white;
+    }
+    #authRight h2 { margin-bottom: 20px; font-size: 28px; }
+    #authRight input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    #authRight button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border:none;
+      background:#1877f2;
+      color:white;
+      border-radius:5px;
+      cursor:pointer;
+      font-size:16px;
+    }
+    #switchText {
+      margin-top: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+    #switchBtn { color:#1877f2; cursor:pointer; font-weight:bold; }
+
+    @media(max-width: 768px){
+      #authBox { flex-direction: column; }
+      #authLeft, #authRight { flex: unset; width: 100%; padding: 30px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Facebook-style Auth Overlay -->
+  <div id="authOverlay">
+    <div id="authBox">
+      <!-- Left Branding -->
+      <div id="authLeft">
+        <h1>MyChat</h1>
+        <p>Connect with friends and the world around you.</p>
+      </div>
+
+      <!-- Right Login/Signup -->
+      <div id="authRight">
+        <h2 id="authTitle">Sign Up</h2>
+        <form id="authForm">
+          <!-- Sign Up Fields -->
+          <div id="signupFields">
+            <input type="text" id="fullname" placeholder="Full Name" required />
+            <input type="text" id="username" placeholder="Username" required />
+            <input type="email" id="email" placeholder="Email" required />
+            <input type="password" id="password" placeholder="Password" required />
+            <input type="date" id="dob" placeholder="Date of Birth" required />
+          </div>
+
+          <!-- Login Fields -->
+          <div id="loginFields" style="display:none;">
+            <input type="text" id="loginUsername" placeholder="Username or Email" required />
+            <input type="password" id="loginPassword" placeholder="Password" required />
+          </div>
+
+          <button type="submit" id="authBtn">Sign Up</button>
+          <p id="switchText">Already have an account? <span id="switchBtn">Login</span></p>
+        </form>
+        <p id="authMsg"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">MyChat</div>
+    <nav>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#messaging">Chat</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <h1>Experience Clear, Secure, and Fast Communication</h1>
+    <p>Join millions who trust Zangi for their messaging needs.</p>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features">
+    <h2>Features</h2>
+    <div class="feature">
+      <h3>HD Voice & Video Calls</h3>
+      <p>Enjoy crystal-clear calls with smooth video.</p>
+    </div>
+    <div class="feature">
+      <h3>Low Data Usage</h3>
+      <p>Make calls and send messages even on slow networks.</p>
+    </div>
+    <div class="feature">
+      <h3>End-to-End Encryption</h3>
+      <p>Your messages and calls are secure and private.</p>
+    </div>
+  </section>
+
+  <!-- Messaging Section -->
+  <section id="messaging">
+    <h2>Chat with Friends</h2>
+    <div class="chat-window" id="chatWindow">
+      <div class="message received"><p>Hello! How are you?</p></div>
+      <div class="message sent"><p>I'm good, thanks!</p></div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chatInput" placeholder="Type a message...">
+      <button id="sendBtn">Send</button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2025 Zangi Messenger. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Chat functionality
+    const sendBtn = document.getElementById('sendBtn');
+    const chatInput = document.getElementById('chatInput');
+    const chatWindow = document.getElementById('chatWindow');
+
+    sendBtn.addEventListener('click', sendMessage);
+    chatInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') sendMessage();
+    });
+
+    function sendMessage() {
+      const text = chatInput.value.trim();
+      if(!text) return;
+
+      const msgDiv = document.createElement('div');
+      msgDiv.classList.add('message', 'sent');
+      msgDiv.innerHTML = `<p>${text}</p>`;
+      chatWindow.appendChild(msgDiv);
+
+      chatInput.value = '';
+      chatWindow.scrollTop = chatWindow.scrollHeight;
+
+      setTimeout(() => {
+        const replyDiv = document.createElement('div');
+        replyDiv.classList.add('message', 'received');
+        replyDiv.innerHTML = `<p>This is a simulated reply.</p>`;
+        chatWindow.appendChild(replyDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }, 1000);
+    }
+
+    // Auth functionality
+    const authOverlay = document.getElementById('authOverlay');
+    const authTitle = document.getElementById('authTitle');
+    const authForm = document.getElementById('authForm');
+    const switchBtn = document.getElementById('switchBtn');
+    const authMsg = document.getElementById('authMsg');
+
+    const signupFields = document.getElementById('signupFields');
+    const loginFields = document.getElementById('loginFields');
+    const authBtn = document.getElementById('authBtn');
+
+    let isLogin = false;
+
+    switchBtn.addEventListener('click', () => {
+      isLogin = !isLogin;
+      if(isLogin){
+        signupFields.style.display = 'none';
+        loginFields.style.display = 'block';
+        authTitle.textContent = 'Login';
+        authBtn.textContent = 'Login';
+        switchBtn.textContent = 'Sign Up';
+      } else {
+        signupFields.style.display = 'block';
+        loginFields.style.display = 'none';
+        authTitle.textContent = 'Sign Up';
+        authBtn.textContent = 'Sign Up';
+        switchBtn.textContent = 'Login';
+      }
+      authMsg.textContent = '';
+    });
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if(!isLogin){
+        // simulate signup success
+        authMsg.style.color='green';
+        authMsg.textContent='Sign up successful! Please verify your email (simulation).';
+      } else {
+        // simulate login success
+        authOverlay.style.display='none';
+      }
+    });
+  </script>
+</body>
+</html>
